@@ -7,6 +7,10 @@
         "data": {
           "host": "Host",
           "name": "Name (optional)"
+        },
+        "data_description": {
+          "host": "Local IP address or hostname of the smartWindowBox.",
+          "name": "Optional name prefix for the cover and rain entities."
         }
       },
       "reconfigure": {
@@ -15,6 +19,10 @@
         "data": {
           "host": "Host",
           "name": "Name (optional)"
+        },
+        "data_description": {
+          "host": "Local IP address or hostname of the smartWindowBox.",
+          "name": "Optional name prefix for the cover and rain entities."
         }
       }
     },
@@ -22,10 +30,6 @@
       "cannot_connect": "Cannot connect to device",
       "wrong_device": "The new host belongs to a different device",
       "unknown": "Unexpected error"
-    },
-    "data_description": {
-      "host": "Local IP address or hostname of the smartWindowBox.",
-      "name": "Optional name prefix for the cover and rain entities."
     }
   },
   "entity": {

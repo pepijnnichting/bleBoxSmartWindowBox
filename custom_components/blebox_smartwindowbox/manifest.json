@@ -8,7 +8,7 @@
   "documentation": "https://github.com/pepijnnichting/bleBoxSmartWindowBox",
   "integration_type": "device",
   "iot_class": "local_polling",
-  "requirements": [],
   "quality_scale": "silver",
+  "requirements": [],
   "version": "0.1.2"
 }

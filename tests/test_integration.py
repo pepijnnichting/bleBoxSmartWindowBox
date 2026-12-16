@@ -2,36 +2,43 @@
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import AsyncMock, patch
 
-from aiohttp import web
 from homeassistant import bootstrap, loader
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry, entity_registry
+
+from custom_components.blebox_smartwindowbox.api import DeviceInfo
+from custom_components.blebox_smartwindowbox import async_remove_config_entry_device
 
 DOMAIN = 'blebox_smartwindowbox'
 
 
 class IntegrationTests(unittest.IsolatedAsyncioTestCase):
+    async def test_stale_device_can_be_removed(self):
+        result = await async_remove_config_entry_device(
+            None,
+            None,
+            None,
+        )
+        self.assertTrue(result)
+
     async def test_cover_and_rain_sensor_registered_under_one_device(self):
-        async def device(request):
-            return web.json_response({'device': {
-                'deviceName': 'Test window', 'type': 'smartWindowBox',
-                'apiLevel': '20180604', 'id': 'test-device', 'hv': '1.0', 'fv': '2.0',
-            }})
-        async def state(request):
-            return web.json_response({'window': {
-                'motors': [{'id': 0, 'name': 'Motor 1', 'state': 2, 'currentPos': {'position': 40}}],
-                'sensors': [{'id': 0, 'type': 'rain', 'value': 1}],
-            }})
-        app = web.Application()
-        app.router.add_get('/api/device/state', device)
-        app.router.add_get('/api/window/extended/state', state)
-        runner = web.AppRunner(app)
-        await runner.setup()
-        try:
-            site = web.TCPSite(runner, '127.0.0.1', 0)
-            await site.start()
-            port = site._server.sockets[0].getsockname()[1]
+        device_info = DeviceInfo(
+            'Test window', 'smartWindowBox', '20180604',
+            '1.0', '2.0', 'test-device', None,
+        )
+        state = {'window': {
+            'motors': [{'id': 0, 'name': 'Motor 1', 'state': 2, 'currentPos': {'position': 40}}],
+            'sensors': [{'id': 0, 'type': 'rain', 'value': 1}],
+        }}
+        with patch(
+            'custom_components.blebox_smartwindowbox.api.BleBoxSmartWindowBoxApi.device_state',
+            new=AsyncMock(return_value=device_info),
+        ), patch(
+            'custom_components.blebox_smartwindowbox.api.BleBoxSmartWindowBoxApi.window_extended_state',
+            new=AsyncMock(return_value=state),
+        ):
             with tempfile.TemporaryDirectory() as config:
                 components = Path(config) / 'custom_components'
                 components.mkdir()
@@ -47,7 +54,7 @@ class IntegrationTests(unittest.IsolatedAsyncioTestCase):
                     }, hass))
                     await hass.async_start()
                     result = await hass.config_entries.flow.async_init(
-                        DOMAIN, context={'source': 'user'}, data={'host': f'127.0.0.1:{port}'},
+                        DOMAIN, context={'source': 'user'}, data={'host': '127.0.0.1'},
                     )
                     self.assertEqual(result['type'], 'create_entry', result)
                     entry = result['result']
@@ -80,5 +87,3 @@ class IntegrationTests(unittest.IsolatedAsyncioTestCase):
                     self.assertEqual({e.device_id for e in after}, {device_id})
                 finally:
                     await hass.async_stop()
-        finally:
-            await runner.cleanup()

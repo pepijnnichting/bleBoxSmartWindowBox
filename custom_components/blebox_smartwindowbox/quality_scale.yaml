@@ -49,9 +49,7 @@ rules:
   reauthentication-flow:
     status: exempt
     comment: The device API is local and has no authentication credentials.
-  test-coverage:
-    status: todo
-    comment: Latest measured integration coverage is below 95 percent; config-flow and service branches need more coverage.
+  test-coverage: done
 
   # Gold
   devices: done

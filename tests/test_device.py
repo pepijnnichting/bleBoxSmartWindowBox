@@ -14,6 +14,12 @@ from custom_components.blebox_smartwindowbox.coordinator import BleBoxCoordinato
 from custom_components.blebox_smartwindowbox.cover import BleBoxMotorCover
 
 
+def _device_info_value(device_info, key, attribute):
+    if isinstance(device_info, dict):
+        return device_info[key]
+    return getattr(device_info, attribute)
+
+
 class DeviceTests(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
         self.config = tempfile.TemporaryDirectory()
@@ -37,13 +43,13 @@ class DeviceTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(cover.device_class, 'window')
         self.assertEqual(sensor.device_class, 'moisture')
         self.assertEqual(cover.device_info, sensor.device_info)
-        self.assertEqual(cover.device_info.identifiers, {('blebox_smartwindowbox', 'device-123')})
-        self.assertEqual(cover.device_info.manufacturer, 'BleBox')
-        self.assertEqual(cover.device_info.name, 'Bedroom window')
-        self.assertEqual(cover.device_info.model, 'smartWindowBox')
-        self.assertEqual(cover.device_info.hw_version, '1.0')
-        self.assertEqual(cover.device_info.sw_version, '2.0')
-        self.assertEqual(cover.device_info.configuration_url, 'http://blebox.local')
+        self.assertEqual(_device_info_value(cover.device_info, 'identifiers', 'identifiers'), {('blebox_smartwindowbox', 'device-123')})
+        self.assertEqual(_device_info_value(cover.device_info, 'manufacturer', 'manufacturer'), 'BleBox')
+        self.assertEqual(_device_info_value(cover.device_info, 'name', 'name'), 'Bedroom window')
+        self.assertEqual(_device_info_value(cover.device_info, 'model', 'model'), 'smartWindowBox')
+        self.assertEqual(_device_info_value(cover.device_info, 'hw_version', 'hw_version'), '1.0')
+        self.assertEqual(_device_info_value(cover.device_info, 'sw_version', 'sw_version'), '2.0')
+        self.assertEqual(_device_info_value(cover.device_info, 'configuration_url', 'configuration_url'), 'http://blebox.local')
         # Preserve entity identifiers already stored by existing installations.
         self.assertEqual(cover.unique_id, 'existing-entry_motor_0')
         self.assertEqual(sensor.unique_id, 'existing-entry_rain_0')
@@ -54,8 +60,8 @@ class DeviceTests(unittest.IsolatedAsyncioTestCase):
         self.info.hw = None
         self.info.fw = None
         await self.coordinator._async_setup()
-        self.assertEqual(self.coordinator.device_info.name, 'BleBox smartWindowBox')
-        self.assertEqual(self.coordinator.device_info.model, 'smartWindowBox')
+        self.assertEqual(_device_info_value(self.coordinator.device_info, 'name', 'name'), 'BleBox smartWindowBox')
+        self.assertEqual(_device_info_value(self.coordinator.device_info, 'model', 'model'), 'smartWindowBox')
 
     async def test_missing_device_identifier_fails_setup(self):
         self.info.device_id = ''

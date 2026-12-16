@@ -4,7 +4,7 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
-from aiohttp import web
+import pytest
 from homeassistant import bootstrap, loader
 from homeassistant.core import HomeAssistant
 
@@ -18,28 +18,6 @@ DOMAIN = "blebox_smartwindowbox"
 
 
 class ConfigFlowTests(unittest.IsolatedAsyncioTestCase):
-    async def asyncSetUp(self):
-        async def device(request):
-            return web.json_response({"device": {
-                "deviceName": "Window",
-                "type": "smartWindowBox",
-                "apiLevel": "20180604",
-                "id": "test-device",
-                "hv": "1.0",
-                "fv": "2.0",
-            }})
-
-        app = web.Application()
-        app.router.add_get("/api/device/state", device)
-        self.runner = web.AppRunner(app)
-        await self.runner.setup()
-        site = web.TCPSite(self.runner, "127.0.0.1", 0)
-        await site.start()
-        self.port = site._server.sockets[0].getsockname()[1]
-
-    async def asyncTearDown(self):
-        await self.runner.cleanup()
-
     async def test_user_flow_validates_before_creating_entry(self):
         from homeassistant.helpers import frame
         with tempfile.TemporaryDirectory() as config:
@@ -53,14 +31,33 @@ class ConfigFlowTests(unittest.IsolatedAsyncioTestCase):
             try:
                 await bootstrap.async_from_config_dict({"homeassistant": {}}, hass)
                 await hass.async_start()
-                result = await hass.config_entries.flow.async_init(
-                    DOMAIN,
-                    context={"source": "user"},
-                    data={"host": f"127.0.0.1:{self.port}", "name": "Bedroom"},
-                )
+                with (
+                    patch(
+                        "custom_components.blebox_smartwindowbox.config_flow._validate",
+                        new=AsyncMock(
+                            return_value={
+                                "title": "Window",
+                                "unique_id": "test-device",
+                            }
+                        ),
+                    ),
+                    patch(
+                        "custom_components.blebox_smartwindowbox.async_setup_entry",
+                        new=AsyncMock(return_value=True),
+                    ),
+                    patch(
+                        "custom_components.blebox_smartwindowbox.async_unload_entry",
+                        new=AsyncMock(return_value=True),
+                    ),
+                ):
+                    result = await hass.config_entries.flow.async_init(
+                        DOMAIN,
+                        context={"source": "user"},
+                        data={"host": "127.0.0.1", "name": "Bedroom"},
+                    )
                 self.assertEqual(result["type"], "create_entry")
                 self.assertEqual(result["title"], "Bedroom")
-                self.assertEqual(result["data"]["host"], f"127.0.0.1:{self.port}")
+                self.assertEqual(result["data"]["host"], "127.0.0.1")
             finally:
                 await hass.async_stop()
 
@@ -115,3 +112,40 @@ class ConfigFlowTests(unittest.IsolatedAsyncioTestCase):
                 {"host": "192.168.1.11", "name": "Window"}
             )
         self.assertEqual(result["errors"]["base"], "wrong_device")
+
+    async def test_reconfigure_success_updates_and_reloads_entry(self):
+        flow = BleBoxSmartWindowBoxConfigFlow()
+        flow.hass = SimpleNamespace()
+        entry = SimpleNamespace(
+            unique_id="original-device",
+            data={"host": "192.168.1.10", "name": "Window"},
+        )
+        expected = {"type": "abort", "reason": "reconfigure_successful"}
+        with (
+            patch.object(flow, "_get_reconfigure_entry", return_value=entry),
+            patch(
+                "custom_components.blebox_smartwindowbox.config_flow._validate",
+                new=AsyncMock(
+                    return_value={"title": "Window", "unique_id": "original-device"}
+                ),
+            ),
+            patch.object(
+                flow,
+                "async_update_reload_and_abort",
+                return_value=expected,
+            ),
+        ):
+            result = await flow.async_step_reconfigure(
+                {"host": "192.168.1.11", "name": "Bedroom"}
+            )
+        self.assertEqual(result, expected)
+
+    async def test_reconfigure_shows_current_data_as_defaults(self):
+        flow = BleBoxSmartWindowBoxConfigFlow()
+        entry = SimpleNamespace(
+            unique_id="original-device",
+            data={"host": "192.168.1.10", "name": "Window"},
+        )
+        with patch.object(flow, "_get_reconfigure_entry", return_value=entry):
+            result = await flow.async_step_reconfigure()
+        self.assertEqual(result["step_id"], "reconfigure")

@@ -1,0 +1,53 @@
+name: Docker compatibility
+
+on:
+  workflow_dispatch:
+    inputs:
+      homeassistant:
+        description: "Home Assistant version, or latest"
+        required: false
+        default: "latest"
+
+permissions:
+  contents: read
+
+jobs:
+  docker:
+    name: Home Assistant Docker compatibility
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Resolve Docker image tag
+        id: resolve
+        env:
+          REQUESTED_VERSION: ${{ inputs.homeassistant }}
+        run: |
+          if [ "$REQUESTED_VERSION" = "latest" ] || [ -z "$REQUESTED_VERSION" ]; then
+            REQUESTED_VERSION=$(
+              python - <<'PY'
+          import json
+          import re
+          import urllib.request
+
+          with urllib.request.urlopen("https://pypi.org/pypi/homeassistant/json") as response:
+              releases = json.load(response)["releases"]
+
+          versions = []
+          for version in releases:
+              if re.fullmatch(r"\d+\.\d+\.\d+", version) and releases[version]:
+                  versions.append(tuple(map(int, version.split("."))))
+
+          print(".".join(map(str, max(versions))))
+          PY
+            )
+          fi
+          echo "tag=$REQUESTED_VERSION" >> "$GITHUB_OUTPUT"
+      - name: Run regression tests in Docker
+        env:
+          IMAGE_TAG: ${{ steps.resolve.outputs.tag }}
+        run: |
+          docker run --rm \
+            -v "$PWD:/work" \
+            -w /work \
+            ghcr.io/home-assistant/home-assistant:"$IMAGE_TAG" \
+            python -m unittest discover -s tests -v

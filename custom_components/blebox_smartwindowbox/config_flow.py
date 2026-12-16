@@ -54,8 +54,8 @@ class BleBoxSmartWindowBoxConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
         schema = vol.Schema(
             {
-                vol.Required(CONF_HOST): str,
-                vol.Optional(CONF_NAME, default=""): str,
+                vol.Required(CONF_HOST): vol.All(str, vol.Length(min=1)),
+                vol.Optional(CONF_NAME, default=""): vol.All(str, vol.Length(max=100)),
             }
         )
 
@@ -94,11 +94,11 @@ class BleBoxSmartWindowBoxConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 vol.Required(
                     CONF_HOST,
                     default=entry.data[CONF_HOST],
-                ): str,
+                ): vol.All(str, vol.Length(min=1)),
                 vol.Optional(
                     CONF_NAME,
                     default=entry.data.get(CONF_NAME, ""),
-                ): str,
+                ): vol.All(str, vol.Length(max=100)),
             }
         )
         return self.async_show_form(

@@ -1,0 +1,97 @@
+rules:
+  # Bronze
+  action-setup: done
+  appropriate-polling: done
+  brands:
+    status: exempt
+    comment: Brand assets are an external Home Assistant Brands/Core submission requirement.
+  common-modules:
+    status: todo
+    comment: A shared entity base module should be extracted for cover and rain entities.
+  config-flow: done
+  config-flow-test-coverage:
+    status: todo
+    comment: Setup and error/reconfigure branches are covered; duplicate and complete recovery flows remain to be expanded.
+  dependency-transparency:
+    status: done
+    comment: This integration uses the Home Assistant aiohttp session and has no external Python requirements.
+  docs-actions: done
+  docs-conditions:
+    status: exempt
+    comment: The integration exposes no automation conditions.
+  docs-high-level-description: done
+  docs-installation-instructions: done
+  docs-removal-instructions:
+    status: todo
+    comment: Add explicit removal instructions for HACS and manual installations.
+  docs-triggers:
+    status: exempt
+    comment: The integration exposes no automation triggers.
+  entity-event-setup: done
+  entity-unique-id: done
+  has-entity-name: done
+  runtime-data: done
+  test-before-configure: done
+  test-before-setup: done
+  unique-config-entry: done
+
+  # Silver
+  action-exceptions: done
+  config-entry-unloading: done
+  docs-configuration-parameters:
+    status: todo
+    comment: Add setup options and parameters documentation.
+  docs-installation-parameters: done
+  entity-unavailable: done
+  integration-owner: done
+  log-when-unavailable: done
+  parallel-updates: done
+  reauthentication-flow:
+    status: exempt
+    comment: The device API is local and has no authentication credentials.
+  test-coverage:
+    status: todo
+    comment: Latest measured integration coverage is below 95 percent; config-flow and service branches need more coverage.
+
+  # Gold
+  devices: done
+  diagnostics: done
+  discovery:
+    status: todo
+    comment: Add a supported BleBox discovery mechanism if one is verified.
+  discovery-update-info:
+    status: todo
+    comment: Discovery address updates require a verified discovery mechanism.
+  docs-data-update: done
+  docs-examples:
+    status: done
+  docs-known-limitations: done
+  docs-supported-devices: done
+  docs-supported-functions: done
+  docs-troubleshooting: done
+  docs-use-cases:
+    status: done
+  dynamic-devices:
+    status: todo
+    comment: Add dynamic motor and rain-sensor discovery after setup or mark it exempt.
+  entity-category:
+    status: exempt
+    comment: The exposed cover and rain entities are primary entities, not configuration or diagnostic entities.
+  entity-device-class: done
+  entity-disabled-by-default:
+    status: exempt
+    comment: The cover and rain sensor are useful to every supported setup.
+  entity-translations: done
+  exception-translations: done
+  icon-translations: done
+  reconfiguration-flow: done
+  repair-issues:
+    status: done
+  stale-devices: done
+
+  # Platinum
+  async-dependency: done
+  inject-websession: done
+  strict-typing:
+    status: todo
+    comment: Local strict mypy passes; Home Assistant Core .strict-typing registration remains an external PR step.

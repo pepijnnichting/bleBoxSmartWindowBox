@@ -222,6 +222,10 @@ with numeric position targets: Home Assistant now uses **0% closed, 100% open**.
 Invert old values with `100 - old_position`. Native open, close, stop, and favorite
 actions keep their meaning.
 
+To remove the integration, open **Settings → Devices & Services**, select
+**BleBox smartWindowBox**, open its menu, and choose **Delete**. If you do not
+want to reinstall it, also remove the custom repository in HACS.
+
 ---
 
 # Setup in Home Assistant
@@ -329,6 +333,29 @@ Open your cover entity and watch:
 * `move_elapsed_s`
 
 These update live while the window moves.
+
+## Automation Example
+
+To move the cover halfway open from an automation:
+
+```yaml
+action: blebox_smartwindowbox.set_position
+target:
+  entity_id: cover.motor_1
+data:
+  position: 50
+```
+
+To open the window automatically in the morning and stop it from going above
+halfway:
+
+```yaml
+action: cover.set_cover_position
+target:
+  entity_id: cover.motor_1
+data:
+  position: 50
+```
 
 ---
 

@@ -22,6 +22,39 @@
       "cannot_connect": "Cannot connect to device",
       "wrong_device": "The new host belongs to a different device",
       "unknown": "Unexpected error"
+    },
+    "data_description": {
+      "host": "Local IP address or hostname of the smartWindowBox.",
+      "name": "Optional name prefix for the cover and rain entities."
+    }
+  },
+  "entity": {
+    "cover": {
+      "motor": {
+        "name": "Window"
+      }
+    },
+    "binary_sensor": {
+      "rain": {
+        "name": "Rain"
+      }
+    }
+  },
+  "exceptions": {
+    "command_failed": {
+      "message": "BleBox command failed: {error}"
+    },
+    "position_control_failed": {
+      "message": "BleBox position control failed: {error}"
+    },
+    "stop_failed": {
+      "message": "BleBox stop failed: {error}"
+    }
+  },
+  "issues": {
+    "device_unavailable": {
+      "title": "BleBox device unavailable",
+      "description": "Home Assistant cannot reach the smartWindowBox. Check its network connection and IP address."
     }
   }
 }

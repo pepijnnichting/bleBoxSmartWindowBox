@@ -5,12 +5,9 @@ import logging
 import time
 from typing import Any
 
-import voluptuous as vol
-
 from homeassistant.components.cover import CoverDeviceClass, CoverEntity, CoverEntityFeature
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
-from homeassistant.helpers import entity_platform
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity, UpdateFailed
 
@@ -30,6 +27,7 @@ from .coordinator import BleBoxCoordinator
 from . import BleBoxConfigEntry
 
 _LOGGER = logging.getLogger(__name__)
+PARALLEL_UPDATES = 0
 
 
 def _motor_list(data: dict[str, Any]) -> list[dict[str, Any]]:
@@ -66,20 +64,11 @@ async def async_setup_entry(
 
     async_add_entities(entities)
 
-    # Proper entity services (UI entity selector included)
-    platform = entity_platform.async_get_current_platform()
-    platform.async_register_entity_service("favorite", {}, "async_favorite")
-    platform.async_register_entity_service("next_step", {}, "async_next_step")
-    platform.async_register_entity_service(
-        "set_position",
-        {vol.Required("position"): vol.Coerce(int)},  # type: ignore[dict-item]
-        "async_set_cover_position",
-    )
-
 
 class BleBoxMotorCover(CoordinatorEntity[BleBoxCoordinator], CoverEntity):
     _attr_has_entity_name = True
     _attr_device_class = CoverDeviceClass.WINDOW
+    _attr_translation_key = "motor"
 
     def __init__(self, coordinator: BleBoxCoordinator, entry_id: str, channel: int, name_prefix: str | None) -> None:
         super().__init__(coordinator)

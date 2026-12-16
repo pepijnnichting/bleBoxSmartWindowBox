@@ -1,0 +1,14 @@
+{
+  "entity": {
+    "cover": {
+      "motor": {
+        "default": "mdi:window-open"
+      }
+    },
+    "binary_sensor": {
+      "rain": {
+        "default": "mdi:weather-rainy"
+      }
+    }
+  }
+}

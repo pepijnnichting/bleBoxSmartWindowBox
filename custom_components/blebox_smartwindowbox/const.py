@@ -5,6 +5,7 @@ CONF_NAME = "name"
 DEFAULT_NAME = "BleBox smartWindowBox"
 
 PLATFORMS = ["cover", "binary_sensor"]
+PARALLEL_UPDATES = 0
 
 UPDATE_INTERVAL_SECONDS = 5
 MOVING_UPDATE_INTERVAL_SECONDS = 1

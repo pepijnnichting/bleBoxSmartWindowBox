@@ -10,6 +10,8 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from .coordinator import BleBoxCoordinator
 from . import BleBoxConfigEntry
 
+PARALLEL_UPDATES = 0
+
 
 def _sensor_list(data: dict[str, Any]) -> list[dict[str, Any]]:
     return (data.get("window") or {}).get("sensors") or []
@@ -34,6 +36,7 @@ async def async_setup_entry(
 class BleBoxRainBinarySensor(CoordinatorEntity[BleBoxCoordinator], BinarySensorEntity):
     _attr_has_entity_name = True
     _attr_device_class = cast(Any, "moisture")  # best fit for rain detection
+    _attr_translation_key = "rain"  # best fit for rain detection
 
     def __init__(self, coordinator: BleBoxCoordinator, entry_id: str, sensor_id: int) -> None:
         super().__init__(coordinator)

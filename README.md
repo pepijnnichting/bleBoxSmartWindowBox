@@ -403,7 +403,7 @@ time, and motor coasting.
 * BleBox smartWindowBox
 * API level 20180604
 * Validated with a single-motor configuration
-* Development checks use the latest stable Home Assistant patch releases
+* Development pytest checks use the latest Home Assistant release supported by pytest-homeassistant-custom-component
 * Home Assistant 2026.10 or newer recommended for HomeKit Bridge
 
 ---
@@ -431,8 +431,7 @@ command replacement and cancellation, network errors, timeouts, polling interval
 and progress resets after a direction or target change. API tests use a local HTTP
 server; other device responses are simulated. Physical travel still needs to be
 verified on a real device. GitHub Actions runs these tests on Home Assistant
-the latest two stable Home Assistant minor releases with Python 3.14 for pushes and
-pull requests, alongside
+Home Assistant 2026.10.4 with Python 3.14 for pushes and pull requests, alongside
 Hassfest validation. The suite also checks actual Home Assistant device/entity
 registration and identity preservation after reloading the integration.
 

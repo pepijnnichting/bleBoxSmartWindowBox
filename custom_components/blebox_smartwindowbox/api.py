@@ -25,7 +25,10 @@ class DeviceInfo:
 class BleBoxSmartWindowBoxApi:
     def __init__(self, session: aiohttp.ClientSession, host: str, timeout: float = 8.0) -> None:
         self._session = session
-        self._host = host.rstrip("/")
+        self._host = host.strip()
+        if "://" in self._host:
+            self._host = self._host.split("://", 1)[1]
+        self._host = self._host.rstrip("/")
         self._timeout = aiohttp.ClientTimeout(total=timeout)
         self._lock = asyncio.Lock()
 

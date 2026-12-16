@@ -2,12 +2,12 @@
   "domain": "blebox_smartwindowbox",
   "name": "BleBox smartWindowBox",
   "codeowners": [
-    "@sjnaaf"
+    "@pepijnnichting"
   ],
   "config_flow": true,
-  "documentation": "https://github.com/Sjnaaf/bleBoxSmartWindowBox/blob/main/README.md",
+  "documentation": "https://github.com/pepijnnichting/bleBoxSmartWindowBox",
   "integration_type": "device",
   "iot_class": "local_polling",
   "requirements": [],
-  "version": "0.1.0"
+  "version": "0.1.1"
 }

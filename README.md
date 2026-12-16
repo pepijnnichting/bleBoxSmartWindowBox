@@ -17,6 +17,8 @@ This integration provides:
 This fork includes position-scale fixes, native endpoint movement, faster status
 updates, interruptible position control, and improved error handling. The original
 project is [Sjnaaf/bleBoxSmartWindowBox](https://github.com/Sjnaaf/bleBoxSmartWindowBox).
+This repository is a fork maintained independently because the original maintainer
+does not appear to respond.
 
 ## Installation (HACS)
 

@@ -30,6 +30,10 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
         self.response = web.Response(text='{"window": {"motors": []}}')
         self.assertEqual(await self.api.window_extended_state(), {'window': {'motors': []}})
 
+    async def test_host_accepts_http_scheme_and_trailing_slash(self):
+        api = BleBoxSmartWindowBoxApi(self.session, f'http://127.0.0.1:{self.port}/')
+        self.assertEqual(api.base_url, f'http://127.0.0.1:{self.port}')
+
     async def test_invalid_json_is_api_error(self):
         self.response = web.Response(text='not JSON')
         with self.assertRaises(BleBoxApiError):

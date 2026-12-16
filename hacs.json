@@ -4,5 +4,5 @@
   "domain": "blebox_smartwindowbox",
   "render_readme": true,
   "zip_release": false,
-  "homeassistant": "2023.9.0"
+  "homeassistant": "2026.9.3"
 }

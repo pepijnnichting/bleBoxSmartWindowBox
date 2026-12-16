@@ -8,10 +8,19 @@
           "host": "Host",
           "name": "Name (optional)"
         }
+      },
+      "reconfigure": {
+        "title": "Reconfigure BleBox smartWindowBox",
+        "description": "Update the IP/hostname or name for this device.",
+        "data": {
+          "host": "Host",
+          "name": "Name (optional)"
+        }
       }
     },
     "error": {
       "cannot_connect": "Cannot connect to device",
+      "wrong_device": "The new host belongs to a different device",
       "unknown": "Unexpected error"
     }
   }

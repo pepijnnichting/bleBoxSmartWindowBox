@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from typing import Any
+
 import voluptuous as vol
 
 from homeassistant import config_entries
@@ -10,7 +12,7 @@ from .api import BleBoxSmartWindowBoxApi, BleBoxApiError
 from .const import DOMAIN, CONF_HOST, CONF_NAME, DEFAULT_NAME
 
 
-async def _validate(hass: HomeAssistant, host: str) -> dict:
+async def _validate(hass: HomeAssistant, host: str) -> dict[str, str]:
     api = BleBoxSmartWindowBoxApi(async_get_clientsession(hass), host)
     info = await api.device_state()
     if not info.device_id:
@@ -24,7 +26,7 @@ async def _validate(hass: HomeAssistant, host: str) -> dict:
 class BleBoxSmartWindowBoxConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     VERSION = 1
 
-    async def async_step_user(self, user_input=None):
+    async def async_step_user(self, user_input: dict[str, Any] | None = None) -> Any:
         errors = {}
 
         if user_input is not None:
@@ -57,9 +59,9 @@ class BleBoxSmartWindowBoxConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             }
         )
 
-        return self.async_show_form(step_id="user", data_schema=schema, errors=errors)
+        return self.async_show_form(step_id="user", data_schema=schema, errors=errors)  # type: ignore[arg-type]
 
-    async def async_step_reconfigure(self, user_input=None):
+    async def async_step_reconfigure(self, user_input: dict[str, Any] | None = None) -> Any:
         errors = {}
         entry = self._get_reconfigure_entry()
 
@@ -101,6 +103,6 @@ class BleBoxSmartWindowBoxConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         )
         return self.async_show_form(
             step_id="reconfigure",
-            data_schema=schema,
+            data_schema=schema,  # type: ignore[arg-type]
             errors=errors,
         )

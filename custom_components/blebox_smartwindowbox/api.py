@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import asyncio
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, cast
 
 import aiohttp
 
@@ -64,7 +64,7 @@ class BleBoxSmartWindowBoxApi:
         )
 
     async def window_extended_state(self) -> dict[str, Any]:
-        return await self._get_json("/api/window/extended/state")
+        return cast(dict[str, Any], await self._get_json("/api/window/extended/state"))
 
     async def send_motor_command(self, channel: int, command: str) -> dict[str, Any]:
-        return await self._get_json(f"/s/{channel}/{command}")
+        return cast(dict[str, Any], await self._get_json(f"/s/{channel}/{command}"))

@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from datetime import timedelta
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.device_registry import DeviceInfo
@@ -10,14 +10,23 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 from .api import BleBoxSmartWindowBoxApi, BleBoxApiError
 from .const import DEFAULT_NAME, DOMAIN, MOVING_UPDATE_INTERVAL_SECONDS, UPDATE_INTERVAL_SECONDS
 
+if TYPE_CHECKING:
+    from . import BleBoxConfigEntry
+
 
 class BleBoxCoordinator(DataUpdateCoordinator[dict[str, Any]]):
-    def __init__(self, hass: HomeAssistant, api: BleBoxSmartWindowBoxApi) -> None:
+    def __init__(
+        self,
+        hass: HomeAssistant,
+        api: BleBoxSmartWindowBoxApi,
+        config_entry: BleBoxConfigEntry | None = None,
+    ) -> None:
         super().__init__(
             hass,
             logger=__import__("logging").getLogger(__name__),
             name=DOMAIN,
             update_interval=timedelta(seconds=UPDATE_INTERVAL_SECONDS),
+            config_entry=config_entry,
         )
         self.api = api
         self.device_info: DeviceInfo | None = None

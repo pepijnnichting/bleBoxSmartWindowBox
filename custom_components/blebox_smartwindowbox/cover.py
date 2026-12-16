@@ -8,7 +8,6 @@ from typing import Any
 import voluptuous as vol
 
 from homeassistant.components.cover import CoverDeviceClass, CoverEntity, CoverEntityFeature
-from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_platform
@@ -17,7 +16,6 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity, UpdateFa
 
 from .api import BleBoxApiError
 from .const import (
-    DOMAIN,
     CONF_NAME,
     CMD_UP,
     CMD_DOWN,
@@ -29,6 +27,7 @@ from .const import (
     EXTRA_STOP_DELAY_SEC,
 )
 from .coordinator import BleBoxCoordinator
+from . import BleBoxConfigEntry
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -45,17 +44,24 @@ def _ha_position(device_position: Any) -> int | None:
         return None
 
 
+def _as_int(value: Any) -> int | None:
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return None
+
+
 async def async_setup_entry(
-    hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback
+    hass: HomeAssistant, entry: BleBoxConfigEntry, async_add_entities: AddEntitiesCallback
 ) -> None:
-    coordinator: BleBoxCoordinator = hass.data[DOMAIN][entry.entry_id]["coordinator"]
+    coordinator: BleBoxCoordinator = entry.runtime_data.coordinator
     motors = _motor_list(coordinator.data)
 
     name_prefix = entry.data.get(CONF_NAME) or None
 
     entities: list[BleBoxMotorCover] = []
     for motor in motors:
-        channel = int(motor.get("id", 0))
+        channel = _as_int(motor.get("id")) or 0
         entities.append(BleBoxMotorCover(coordinator, entry.entry_id, channel, name_prefix))
 
     async_add_entities(entities)
@@ -66,7 +72,7 @@ async def async_setup_entry(
     platform.async_register_entity_service("next_step", {}, "async_next_step")
     platform.async_register_entity_service(
         "set_position",
-        {vol.Required("position"): vol.Coerce(int)},
+        {vol.Required("position"): vol.Coerce(int)},  # type: ignore[dict-item]
         "async_set_cover_position",
     )
 
@@ -102,7 +108,8 @@ class BleBoxMotorCover(CoordinatorEntity[BleBoxCoordinator], CoverEntity):
 
     def _motor(self) -> dict[str, Any] | None:
         for m in _motor_list(self.coordinator.data):
-            if int(m.get("id", -1)) == self._channel:
+            motor_id = _as_int(m.get("id"))
+            if motor_id is not None and motor_id == self._channel:
                 return m
         return None
 
@@ -164,11 +171,11 @@ class BleBoxMotorCover(CoordinatorEntity[BleBoxCoordinator], CoverEntity):
         des = (motor.get("desiredPos") or {}).get("position")
 
         try:
-            cur_i = int(cur) if cur is not None else None
+            cur_i = _as_int(cur)
         except (TypeError, ValueError):
             cur_i = None
         try:
-            des_i = int(des) if des is not None else None
+            des_i = _as_int(des)
         except (TypeError, ValueError):
             des_i = None
 
@@ -213,11 +220,11 @@ class BleBoxMotorCover(CoordinatorEntity[BleBoxCoordinator], CoverEntity):
         des = (motor.get("desiredPos") or {}).get("position")
 
         try:
-            cur_i = int(cur) if cur is not None else None
+            cur_i = _as_int(cur)
         except (TypeError, ValueError):
             cur_i = None
         try:
-            des_i = int(des) if des is not None else None
+            des_i = _as_int(des)
         except (TypeError, ValueError):
             des_i = None
 
@@ -245,10 +252,7 @@ class BleBoxMotorCover(CoordinatorEntity[BleBoxCoordinator], CoverEntity):
 
         at_fav = None
         if cur_i is not None and fav.get("position") is not None:
-            try:
-                at_fav = int(cur_i) == int(fav.get("position"))
-            except (TypeError, ValueError):
-                at_fav = None
+            at_fav = cur_i == _as_int(fav.get("position"))
 
         return {
             "enabled": motor.get("enabled"),
@@ -335,9 +339,8 @@ class BleBoxMotorCover(CoordinatorEntity[BleBoxCoordinator], CoverEntity):
 
     async def async_set_cover_position(self, **kwargs: Any) -> None:
         """Use native endpoints and an interruptible controller in between."""
-        try:
-            target = int(kwargs.get("position"))
-        except (TypeError, ValueError):
+        target = _as_int(kwargs.get("position"))
+        if target is None:
             return
         target = max(0, min(100, target))
         _LOGGER.debug(
@@ -360,10 +363,7 @@ class BleBoxMotorCover(CoordinatorEntity[BleBoxCoordinator], CoverEntity):
             motor = self._motor()
             if not motor:
                 return
-            try:
-                cur_i = int((motor.get("currentPos") or {}).get("position"))
-            except (TypeError, ValueError):
-                cur_i = None
+            cur_i = _as_int((motor.get("currentPos") or {}).get("position"))
 
             if cur_i is not None and abs(cur_i - target) <= POSITION_TOLERANCE:
                 if replaced or motor.get("state") in (0, 1):
@@ -381,7 +381,8 @@ class BleBoxMotorCover(CoordinatorEntity[BleBoxCoordinator], CoverEntity):
             # Caller cancellation is handled under the command lock below.
             await asyncio.shield(task)
         except asyncio.CancelledError:
-            if asyncio.current_task().cancelling():
+            current_task = asyncio.current_task()
+            if current_task is not None and current_task.cancelling():
                 _LOGGER.debug("Motor %s: position service cancelled", self._channel)
                 async with self._command_lock:
                     if self._position_task is task:
@@ -420,14 +421,20 @@ class BleBoxMotorCover(CoordinatorEntity[BleBoxCoordinator], CoverEntity):
                 data = await self.coordinator.api.window_extended_state()
                 self.coordinator.async_set_updated_data(data)
                 motor = next(
-                    (m for m in _motor_list(data) if int(m.get("id", -1)) == self._channel),
+                    (
+                        m
+                        for m in _motor_list(data)
+                        if (
+                            (motor_id := _as_int(m.get("id"))) is not None
+                            and motor_id == self._channel
+                        )
+                    ),
                     None,
                 )
                 if not motor:
                     continue
-                try:
-                    position = int((motor.get("currentPos") or {}).get("position"))
-                except (TypeError, ValueError):
+                position = _as_int((motor.get("currentPos") or {}).get("position"))
+                if position is None:
                     continue
 
                 reached = (

@@ -1,15 +1,14 @@
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, cast
 
 from homeassistant.components.binary_sensor import BinarySensorEntity
-from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from .const import DOMAIN
 from .coordinator import BleBoxCoordinator
+from . import BleBoxConfigEntry
 
 
 def _sensor_list(data: dict[str, Any]) -> list[dict[str, Any]]:
@@ -17,9 +16,9 @@ def _sensor_list(data: dict[str, Any]) -> list[dict[str, Any]]:
 
 
 async def async_setup_entry(
-    hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback
+    hass: HomeAssistant, entry: BleBoxConfigEntry, async_add_entities: AddEntitiesCallback
 ) -> None:
-    coordinator: BleBoxCoordinator = hass.data[DOMAIN][entry.entry_id]["coordinator"]
+    coordinator: BleBoxCoordinator = entry.runtime_data.coordinator
     sensors = _sensor_list(coordinator.data)
 
     entities: list[BinarySensorEntity] = []
@@ -34,7 +33,7 @@ async def async_setup_entry(
 
 class BleBoxRainBinarySensor(CoordinatorEntity[BleBoxCoordinator], BinarySensorEntity):
     _attr_has_entity_name = True
-    _attr_device_class = "moisture"  # best fit for rain detection
+    _attr_device_class = cast(Any, "moisture")  # best fit for rain detection
 
     def __init__(self, coordinator: BleBoxCoordinator, entry_id: str, sensor_id: int) -> None:
         super().__init__(coordinator)
@@ -45,7 +44,11 @@ class BleBoxRainBinarySensor(CoordinatorEntity[BleBoxCoordinator], BinarySensorE
         self._attr_name = "Rain"
 
     def _sensor(self) -> dict[str, Any] | None:
-        for s in (self.coordinator.data.get("window") or {}).get("sensors") or []:
+        sensors = cast(
+            list[dict[str, Any]],
+            (self.coordinator.data.get("window") or {}).get("sensors") or [],
+        )
+        for s in sensors:
             if str(s.get("type")) == "rain" and int(s.get("id", -1)) == self._sensor_id:
                 return s
         return None

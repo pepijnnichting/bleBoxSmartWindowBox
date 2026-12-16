@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        homeassistant: ["2026.9.3", "2026.10.1"]
+        homeassistant: ["2026.10.1", "2026.12.2"]
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6

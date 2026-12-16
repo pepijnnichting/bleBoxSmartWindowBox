@@ -37,13 +37,13 @@ class DeviceTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(cover.device_class, 'window')
         self.assertEqual(sensor.device_class, 'moisture')
         self.assertEqual(cover.device_info, sensor.device_info)
-        self.assertEqual(cover.device_info['identifiers'], {('blebox_smartwindowbox', 'device-123')})
-        self.assertEqual(cover.device_info['manufacturer'], 'BleBox')
-        self.assertEqual(cover.device_info['name'], 'Bedroom window')
-        self.assertEqual(cover.device_info['model'], 'smartWindowBox')
-        self.assertEqual(cover.device_info['hw_version'], '1.0')
-        self.assertEqual(cover.device_info['sw_version'], '2.0')
-        self.assertEqual(cover.device_info['configuration_url'], 'http://blebox.local')
+        self.assertEqual(cover.device_info.identifiers, {('blebox_smartwindowbox', 'device-123')})
+        self.assertEqual(cover.device_info.manufacturer, 'BleBox')
+        self.assertEqual(cover.device_info.name, 'Bedroom window')
+        self.assertEqual(cover.device_info.model, 'smartWindowBox')
+        self.assertEqual(cover.device_info.hw_version, '1.0')
+        self.assertEqual(cover.device_info.sw_version, '2.0')
+        self.assertEqual(cover.device_info.configuration_url, 'http://blebox.local')
         # Preserve entity identifiers already stored by existing installations.
         self.assertEqual(cover.unique_id, 'existing-entry_motor_0')
         self.assertEqual(sensor.unique_id, 'existing-entry_rain_0')
@@ -54,8 +54,8 @@ class DeviceTests(unittest.IsolatedAsyncioTestCase):
         self.info.hw = None
         self.info.fw = None
         await self.coordinator._async_setup()
-        self.assertEqual(self.coordinator.device_info['name'], 'BleBox smartWindowBox')
-        self.assertEqual(self.coordinator.device_info['model'], 'smartWindowBox')
+        self.assertEqual(self.coordinator.device_info.name, 'BleBox smartWindowBox')
+        self.assertEqual(self.coordinator.device_info.model, 'smartWindowBox')
 
     async def test_missing_device_identifier_fails_setup(self):
         self.info.device_id = ''
